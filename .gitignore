@@ -1,0 +1,27 @@
+# Függőségek
+node_modules/
+
+# Környezeti változók (TITKOT tartalmaz - sosem kerülhet verziókezelésbe!)
+.env
+.env.*
+!.env.example
+
+# Napló- és archívum-fájlok (futásidőben keletkeznek)
+logs/
+archive/
+
+#Frontend static
+public/assets/
+public/index.html
+
+# Feltöltött csatolmányok
+public/uploads/
+
+# Éles (szervezetspecifikus) szervezeti adatok - nem kerülhet a publikus repóba.
+# Hiánya esetén a constants.mjs a beépített demó (civil) adatokra esik vissza.
+utilities/constantslive.mjs
+
+# OS / szerkesztő
+.DS_Store
+Thumbs.db
+*.log
