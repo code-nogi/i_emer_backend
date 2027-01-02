@@ -55,6 +55,9 @@ const server = express();
 
 const port = process.env.PORT || 1188;
 const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:5173";
+//Al-útvonal (cPanel/Passenger base path), amely alá az app be van kötve.
+//Üres, ha a gyökérről szolgálunk ki. Pl. BASE_PATH=/i_emer
+const basePath = process.env.BASE_PATH || "";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -62,6 +65,20 @@ const __dirname = path.dirname(__filename);
 /*-------------------------------*/
 /*SERVER MIDDLEWARES*/
 /*-------------------------------*/
+//Base path levágása: a cPanel/Passenger a prefixet (pl. /i_emer) nem vágja le,
+//ezért itt tesszük meg, hogy a downstream route-ok a prefix nélküli utat lássák.
+//Üres BASE_PATH esetén nem fut semmi extra.
+if (basePath) {
+  server.use((request, response, next) => {
+    if (request.url === basePath) {
+      request.url = "/";
+    } else if (request.url.startsWith(basePath + "/")) {
+      request.url = request.url.slice(basePath.length);
+    }
+    next();
+  });
+}
+
 //JSON handler middleware
 server.use(express.json());
 

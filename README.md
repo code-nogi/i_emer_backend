@@ -4,8 +4,10 @@ Belső szervezeti/katonai tájékoztató-, toborzás- és szavazásrendszer back
 Bejegyzéseket (információ, toborzás, szavazás) kezel célközönséggel, olvasási
 visszaigazolással, hozzászólásokkal, fájlcsatolmányokkal és PPT-exporttal.
 
-A frontend külön projekt a szomszédos [`../frontend`](../frontend) mappában
+A frontend külön projekt a szomszédos (`https://github.com/code-nogi/i_emer_frontend`) mappában
 (React + Vite).
+
+Az alkalmazás élő demo-ja az alábbi linken található: `https://hunmetdataapi.hu/i_emer`
 
 ---
 
@@ -31,19 +33,19 @@ A frontend külön projekt a szomszédos [`../frontend`](../frontend) mappában
 
 ## Technológiai stack
 
-| Terület | Eszköz |
-|---|---|
-| Futtatókörnyezet | Node.js (ESM, `.mjs`) |
-| Webkeretrendszer | Express 5 |
-| Adatbázis | MongoDB + Mongoose 9 |
-| Jogosultság | CASL (`@casl/ability`) |
-| Azonosítás | `express-ntlm` (opportunista NTLM) |
-| Fájlfeltöltés | `multer` (disk storage) |
-| Naplózás | `pino` + `pino-http` |
-| Ütemezés | `node-schedule` (heti archiválás) |
-| PPT-export | `pptxgenjs` |
-| Validáció | `validator` + Mongoose sémavalidáció |
-| Egyéb | `cors`, `dotenv` |
+| Terület          | Eszköz                               |
+| ---------------- | ------------------------------------ |
+| Futtatókörnyezet | Node.js (ESM, `.mjs`)                |
+| Webkeretrendszer | Express 5                            |
+| Adatbázis        | MongoDB + Mongoose 9                 |
+| Jogosultság      | CASL (`@casl/ability`)               |
+| Azonosítás       | `express-ntlm` (opportunista NTLM)   |
+| Fájlfeltöltés    | `multer` (disk storage)              |
+| Naplózás         | `pino` + `pino-http`                 |
+| Ütemezés         | `node-schedule` (heti archiválás)    |
+| PPT-export       | `pptxgenjs`                          |
+| Validáció        | `validator` + Mongoose sémavalidáció |
+| Egyéb            | `cors`, `dotenv`                     |
 
 ---
 
@@ -69,6 +71,7 @@ npm start              # node index.mjs
 ```
 
 Indításkor a szerver:
+
 1. ellenőrzi a kötelező env-változókat (`ARCHIVE_SALT`, `DEMO_MODE=true` esetén
    ezeken felül a `DATABASE_URL_REMOTE` és a `DEMO_USERNAME` is) — ha hiányzik, kilép;
 2. csatlakozik a MongoDB-hez (újrapróbálkozással hálózati hiba esetén);
@@ -84,15 +87,16 @@ Az API alap-útvonala: **`/api/v1`** (pl. `http://localhost:1188/api/v1/users/me
 A sablon: [`.env.example`](.env.example). A valódi `.env` **titkot tartalmaz**,
 ezért `.gitignore`-olt — soha ne kerüljön verziókezelésbe.
 
-| Változó | Kötelező | Leírás |
-|---|---|---|
-| `ARCHIVE_SALT` | ✅ | Az archívum titkosítási kulcsának alapja (SHA-256). Hiánya esetén a szerver indításkor kilép. |
-| `DATABASE_URL_LOCAL` | ✅ (lokál) | Lokális MongoDB kapcsolati string. |
-| `DATABASE_URL_REMOTE` | ✅ (demó) | Távoli (Atlas) kapcsolati string — csak `DEMO_MODE=true` esetén. |
-| `PORT` | ❌ | Szerverport (alapértelmezés: `1188`). |
-| `CORS_ORIGIN` | ❌ | Engedélyezett frontend-origin (alapértelmezés: `http://localhost:5173`). |
-| `DEMO_MODE` | ❌ | `"true"` esetén demó/éles mód: távoli DB + NTLM-bypass + fix demó-user. |
-| `DEMO_USERNAME` | ❌ (demó) | A demó-user username-je (a távoli DB-ben LÉTEZŐ user). Csak demó módban. |
+| Változó               | Kötelező   | Leírás                                                                                                                                                       |
+| --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ARCHIVE_SALT`        | ✅         | Az archívum titkosítási kulcsának alapja (SHA-256). Hiánya esetén a szerver indításkor kilép.                                                                |
+| `DATABASE_URL_LOCAL`  | ✅ (lokál) | Lokális MongoDB kapcsolati string.                                                                                                                           |
+| `DATABASE_URL_REMOTE` | ✅ (demó)  | Távoli (Atlas) kapcsolati string — csak `DEMO_MODE=true` esetén.                                                                                             |
+| `PORT`                | ❌         | Szerverport (alapértelmezés: `1188`).                                                                                                                        |
+| `CORS_ORIGIN`         | ❌         | Engedélyezett frontend-origin (alapértelmezés: `http://localhost:5173`).                                                                                     |
+| `BASE_PATH`           | ❌         | Al-útvonal, amely alá az app be van kötve (pl. `/i_emer`), ha a kiszolgáló (cPanel/Passenger) nem vágja le a prefixet. Üresen hagyva a gyökérről szolgál ki. |
+| `DEMO_MODE`           | ❌         | `"true"` esetén demó/éles mód: távoli DB + NTLM-bypass + fix demó-user.                                                                                      |
+| `DEMO_USERNAME`       | ❌ (demó)  | A demó-user username-je (a távoli DB-ben LÉTEZŐ user). Csak demó módban.                                                                                     |
 
 A `DEMO_MODE` egyetlen kapcsolóval vált környezetet: `DATABASE_URL_LOCAL` →
 `DATABASE_URL_REMOTE`, valódi NTLM → stub (fix demó-user), és a szervezeti adatok
@@ -153,10 +157,10 @@ függvényében:
   a valós, szervezetspecifikus adatok. A fájl **`.gitignore`-olt**, ezért a
   publikus/demó telepítésekből hiányozhat.
 
-| Helyzet | Használt adat |
-|---|---|
-| `DEMO_MODE=true` | beépített demó (civil) |
-| nem demó + `constantslive.mjs` jelen | éles |
+| Helyzet                                 | Használt adat               |
+| --------------------------------------- | --------------------------- |
+| `DEMO_MODE=true`                        | beépített demó (civil)      |
+| nem demó + `constantslive.mjs` jelen    | éles                        |
 | nem demó + `constantslive.mjs` hiányzik | fallback a beépített demóra |
 
 A betöltés **opcionális** (dinamikus `import` + `try/catch`): csak a „modul nem
@@ -176,7 +180,7 @@ továbbdobódik. (Emiatt használ a `constants.mjs` top-level `await`-et.)
 ### NTLM-azonosítás ([`ntlm.mjs`](utilities/ntlm.mjs))
 
 A rendszer a bejelentkezett Windows-usert NTLM-mel azonosítja. **Fontos:**
-nincs megadva `domaincontroller`, ezért *opportunista* módban fut — a kliens
+nincs megadva `domaincontroller`, ezért _opportunista_ módban fut — a kliens
 által küldött usernevet **jelszó-ellenőrzés nélkül elfogadja**. Ez tehát
 **azonosítás**, nem hitelesítési határ (lásd [Ismert korlátok](#ismert-korlátok-és-biztonsági-megjegyzések)).
 
@@ -197,16 +201,16 @@ A `getCurrentUser` kérésenként **memoizál** (egy kérésen belül max. egy D
 
 A `defineAbilityFor(user)` szerepkör alapján állítja össze a szabályokat. Főbb szabályok:
 
-| Művelet | Ki | Megjegyzés |
-|---|---|---|
-| `create` (téma) | a téma `authors` listája | témánként (`INFORMATIONTOPICS`) |
-| `read` `Document` | szerző / felelős / célközönség tagja | |
-| `update` `Document` | szerző / felelős | |
-| `reopen` `Document` | COM, DCOM | csak lezárt (`isClosed: true`) bejegyzés |
-| `assign` `Responsible` | COM, DCOM | más felelős kijelölése |
-| `export` `Presentation` | COM, DCOM, TPO | célközönség-prezentáció |
-| `create`/`update` `User` | COM, DCOM, PERS | más: csak saját alap adatait |
-| `create`/`update` `Comment` | bárki / csak saját komment | |
+| Művelet                     | Ki                                   | Megjegyzés                               |
+| --------------------------- | ------------------------------------ | ---------------------------------------- |
+| `create` (téma)             | a téma `authors` listája             | témánként (`INFORMATIONTOPICS`)          |
+| `read` `Document`           | szerző / felelős / célközönség tagja |                                          |
+| `update` `Document`         | szerző / felelős                     |                                          |
+| `reopen` `Document`         | COM, DCOM                            | csak lezárt (`isClosed: true`) bejegyzés |
+| `assign` `Responsible`      | COM, DCOM                            | más felelős kijelölése                   |
+| `export` `Presentation`     | COM, DCOM, TPO                       | célközönség-prezentáció                  |
+| `create`/`update` `User`    | COM, DCOM, PERS                      | más: csak saját alap adatait             |
+| `create`/`update` `Comment` | bárki / csak saját komment           |                                          |
 
 A feltételes szabályok kiértékeléséhez a konkrét példányt `subject("Típus", doc)`
 formában kell átadni (lásd a `checkCan*` helpereket).
@@ -230,27 +234,27 @@ Az `authenticate` oszlop jelzi, hogy a végpont feloldja-e a DB-usert.
 
 ### Felhasználók — `/api/v1/users`
 
-| Metódus | Útvonal | Handler | Auth |
-|---|---|---|---|
-| GET | `/` | összes user | ntlmAuth |
-| GET | `/me` | bejelentkezett user + CASL szabályok | authenticate |
-| POST | `/` | user létrehozása | authenticate |
-| PATCH | `/:id` | user módosítása (mező- és rekordszintű jogosultsággal) | authenticate |
+| Metódus | Útvonal | Handler                                                | Auth         |
+| ------- | ------- | ------------------------------------------------------ | ------------ |
+| GET     | `/`     | összes user                                            | ntlmAuth     |
+| GET     | `/me`   | bejelentkezett user + CASL szabályok                   | authenticate |
+| POST    | `/`     | user létrehozása                                       | authenticate |
+| PATCH   | `/:id`  | user módosítása (mező- és rekordszintű jogosultsággal) | authenticate |
 
 > A `/me` **a `/:username` elé** van regisztrálva (különben `username="me"`-ként illeszkedne).
 
 ### Információk — `/api/v1/informations`
 
-| Metódus | Útvonal | Leírás |
-|---|---|---|
-| GET | `/` | nyitott, a userhez kapcsolódó bejegyzések |
-| GET | `/closed` | lezárt bejegyzések |
-| GET | `/:id` | egy bejegyzés |
-| POST | `/` | létrehozás (csatolmányokkal) |
-| PATCH | `/read/:id` | olvasottá jelölés |
-| PATCH | `/close/:id` | bejegyzés lezárása (szerző/felelős) |
-| PATCH | `/reopen/:id` | lezárt bejegyzés újranyitása (COM/DCOM) |
-| PATCH | `/:id` | módosítás (csatolmányokkal) |
+| Metódus | Útvonal       | Leírás                                    |
+| ------- | ------------- | ----------------------------------------- |
+| GET     | `/`           | nyitott, a userhez kapcsolódó bejegyzések |
+| GET     | `/closed`     | lezárt bejegyzések                        |
+| GET     | `/:id`        | egy bejegyzés                             |
+| POST    | `/`           | létrehozás (csatolmányokkal)              |
+| PATCH   | `/read/:id`   | olvasottá jelölés                         |
+| PATCH   | `/close/:id`  | bejegyzés lezárása (szerző/felelős)       |
+| PATCH   | `/reopen/:id` | lezárt bejegyzés újranyitása (COM/DCOM)   |
+| PATCH   | `/:id`        | módosítás (csatolmányokkal)               |
 
 Minden végpont `authenticate` mögött. A csatolmány-mező neve: `attachments`.
 
@@ -264,9 +268,9 @@ Minden végpont `authenticate` mögött. A csatolmány-mező neve: `attachments`
 
 Mint az információ, plusz:
 
-| Metódus | Útvonal | Leírás |
-|---|---|---|
-| PATCH | `/apply/:id` | jelentkezés a toborzásra (versenyhelyzet-mentes `$push`) |
+| Metódus | Útvonal      | Leírás                                                   |
+| ------- | ------------ | -------------------------------------------------------- |
+| PATCH   | `/apply/:id` | jelentkezés a toborzásra (versenyhelyzet-mentes `$push`) |
 
 Csatolmány-mező: `attachments`.
 
@@ -274,23 +278,23 @@ Csatolmány-mező: `attachments`.
 
 Mint az információ, plusz:
 
-| Metódus | Útvonal | Leírás |
-|---|---|---|
-| PATCH | `/vote/:id` | szavazat leadása (határidő-/opció-ellenőrzéssel, egyszeri) |
+| Metódus | Útvonal     | Leírás                                                     |
+| ------- | ----------- | ---------------------------------------------------------- |
+| PATCH   | `/vote/:id` | szavazat leadása (határidő-/opció-ellenőrzéssel, egyszeri) |
 
 A válasz a láthatósági szabályok szerint elrejti mások szavazatát (`publicity`/`isSecret`).
 Csatolmány-mező: `attachments`.
 
 ### Hozzászólások — `/api/v1/comments`
 
-| Metódus | Útvonal | Handler | Auth |
-|---|---|---|---|
-| GET | `/` | összes komment | ntlmAuth |
-| GET | `/:id` | egy komment | ntlmAuth |
-| GET | `/anchor/:anchorid` | komment-fa egy bejegyzéshez | ntlmAuth |
-| GET | `/count/:anchorid` | kommentek száma egy bejegyzéshez | ntlmAuth |
-| POST | `/` | létrehozás | authenticate |
-| PATCH | `/:id` | módosítás | authenticate |
+| Metódus | Útvonal             | Handler                          | Auth         |
+| ------- | ------------------- | -------------------------------- | ------------ |
+| GET     | `/`                 | összes komment                   | ntlmAuth     |
+| GET     | `/:id`              | egy komment                      | ntlmAuth     |
+| GET     | `/anchor/:anchorid` | komment-fa egy bejegyzéshez      | ntlmAuth     |
+| GET     | `/count/:anchorid`  | kommentek száma egy bejegyzéshez | ntlmAuth     |
+| POST    | `/`                 | létrehozás                       | authenticate |
+| PATCH   | `/:id`              | módosítás                        | authenticate |
 
 Létrehozáskor ellenőrzött: az anchor (bejegyzés) létezik, nincs lezárva, a user
 olvashatja, és a `commentParent` ugyanahhoz az anchorhoz tartozik.
@@ -298,18 +302,18 @@ Csatolmány-mező: `commentAttachments`.
 
 ### Konstansok — `/api/v1/constants`
 
-| Metódus | Útvonal | Leírás |
-|---|---|---|
-| GET | `/:constant` | `topics` / `userranks` / `userroles` / `usergroups` |
+| Metódus | Útvonal      | Leírás                                              |
+| ------- | ------------ | --------------------------------------------------- |
+| GET     | `/:constant` | `topics` / `userranks` / `userroles` / `usergroups` |
 
 A visszaadott értékek forrása a [szervezeti adatok](#szervezeti-adatok-demó--éles)
 (demó vagy éles, a `DEMO_MODE` szerint).
 
 ### PPT-export — `/api/v1/pptexport`
 
-| Metódus | Útvonal | Leírás |
-|---|---|---|
-| POST | `/` | célközönség-prezentáció generálása (**bináris `.pptx`** válasz) |
+| Metódus | Útvonal | Leírás                                                          |
+| ------- | ------- | --------------------------------------------------------------- |
+| POST    | `/`     | célközönség-prezentáció generálása (**bináris `.pptx`** válasz) |
 
 ### Egyéb (nem `/api/v1`)
 
@@ -320,6 +324,23 @@ A visszaadott értékek forrása a [szervezeti adatok](#szervezeti-adatok-demó-
   `/api/*` útvonalak továbbra is JSON-404-et adnak.
 - `GET /uploads/*` → feltöltött fájlok kiszolgálása **`ntlmAuth` mögött**,
   `Content-Disposition: attachment` + `X-Content-Type-Options: nosniff` fejlécekkel.
+
+#### Al-útvonalas (sub-path) deploy
+
+Ha a kiszolgáló (pl. cPanel/Passenger) egy al-útvonal alá köti be az appot
+(pl. `domain.hu/i_emer`) és **nem** vágja le a prefixet, állítsd be a
+`BASE_PATH=/i_emer` env-változót. Ekkor egy korai middleware leveszi a prefixet
+a `req.url`-ről, így az összes downstream route a megszokott (prefix nélküli)
+útvonalat látja. A **frontendet is ehhez kell igazítani**:
+
+- Vite `base` = `/i_emer/` (build-nél; a dev szerver a gyökéren marad),
+- React Router `basename` = a `BASE_URL`-ből,
+- az API/csatolmány-origin (`API_ORIGIN`) a prod-buildben az azonos origin +
+  base path, ezért a `/i_emer/api/v1/...` és `/i_emer/uploads/...` kérések
+  helyesen érkeznek vissza ide.
+
+Ha lehet, egyszerűbb a **gyökérről** kiszolgálni (`BASE_PATH` üres) — akkor
+semmilyen frontend-átállítás nem kell.
 
 ---
 
@@ -399,15 +420,15 @@ A tesztek a [`tests/`](tests/) mappában vannak (`*.test.mjs`), és a beépítet
 a tiszta üzleti logikát és a biztonság-kritikus részeket fedik, így bárhol
 determinisztikusan lefutnak.
 
-| Fájl | Mit fed |
-|---|---|
-| [`abilities.test.mjs`](tests/abilities.test.mjs) | CASL szabályok: ki mit olvashat/szerkeszthet/nyithat újra, export/assign/User/Comment jogok |
+| Fájl                                                             | Mit fed                                                                                                                                                                             |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`abilities.test.mjs`](tests/abilities.test.mjs)                 | CASL szabályok: ki mit olvashat/szerkeszthet/nyithat újra, export/assign/User/Comment jogok                                                                                         |
 | [`controllerhelpers.test.mjs`](tests/controllerhelpers.test.mjs) | `filterBody`, `checkIsClosed/Reopenable/Deadline/VoteSelection`, `setAttachments`, `setOptionsToVote` (kliens-szavazat eldobás + 400 hibás bemenetre), `checkCanUpdate/Reopen/Read` |
-| [`fieldwhitelists.test.mjs`](tests/fieldwhitelists.test.mjs) | regresszió: `isClosed` nincs az update-whitelistben; a user-whitelistek kizárják az `_id`/`position`-t |
-| [`upload.test.mjs`](tests/upload.test.mjs) | `toPublicUrl`, és a **path-traversal** védelem (kívülre mutató URL nem töröl) |
-| [`constants.test.mjs`](tests/constants.test.mjs) | DEMO-adatok: kötelező role-kulcsok, `ALL` csoport, érvényes téma-author/csoport-member hivatkozások |
-| [`apperror.test.mjs`](tests/apperror.test.mjs) | `AppError` státusz/operational/cause |
-| [`errorclassifier.test.mjs`](tests/errorclassifier.test.mjs) | hálózati / fájl-hiba felismerés |
+| [`fieldwhitelists.test.mjs`](tests/fieldwhitelists.test.mjs)     | regresszió: `isClosed` nincs az update-whitelistben; a user-whitelistek kizárják az `_id`/`position`-t                                                                              |
+| [`upload.test.mjs`](tests/upload.test.mjs)                       | `toPublicUrl`, és a **path-traversal** védelem (kívülre mutató URL nem töröl)                                                                                                       |
+| [`constants.test.mjs`](tests/constants.test.mjs)                 | DEMO-adatok: kötelező role-kulcsok, `ALL` csoport, érvényes téma-author/csoport-member hivatkozások                                                                                 |
+| [`apperror.test.mjs`](tests/apperror.test.mjs)                   | `AppError` státusz/operational/cause                                                                                                                                                |
+| [`errorclassifier.test.mjs`](tests/errorclassifier.test.mjs)     | hálózati / fájl-hiba felismerés                                                                                                                                                     |
 
 > A végpont-szintű (DB-t igénylő) integrációs tesztek jelenleg nincsenek a
 > csomagban (nincs `mongodb-memory-server` függőség). Ha kellenek, külön
@@ -431,4 +452,4 @@ determinisztikusan lefutnak.
 
 ---
 
-*A kódbázis és a kommentek nyelve magyar; a válaszburok és a mezőnevek angolul kódoltak.*
+_A kódbázis és a kommentek nyelve magyar; a válaszburok és a mezőnevek angolul kódoltak._
